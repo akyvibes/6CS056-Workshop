@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
@@ -16,6 +15,23 @@ class CourseController extends Controller
             : $request->user()->courses()->latest()->get();
 
         return view('course.list', ['courses' => $courses]);
+    }
+
+    public function search(Request $request)
+    {
+        $search = $request->query('search', '');
+
+        $query = $request->user()->role === 'admin'
+            ? Course::query()
+            : $request->user()->courses();
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $courses = $query->latest()->get();
+
+        return response()->json($courses);
     }
 
     public function create()
@@ -51,7 +67,7 @@ class CourseController extends Controller
     {
         Gate::authorize('manage-course', $course);
 
-        $course->update($request->validate($this->rules($course->id)));
+        $course->update($request->validate($this->rules()));
 
         return redirect()
             ->route('courses.index')
@@ -70,7 +86,7 @@ class CourseController extends Controller
             ->with('success', "Course {$courseName} deleted successfully!");
     }
 
-       private function rules(): array
+    private function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
@@ -81,5 +97,4 @@ class CourseController extends Controller
             'is_active' => ['sometimes', 'boolean'],
         ];
     }
-
 }

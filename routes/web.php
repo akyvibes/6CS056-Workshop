@@ -22,7 +22,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
-    // Keep your exact Workshop 2 Course & Student routes inside this group:
+    // Workshop 5 Fetch routes (MUST come BEFORE Route::resource)
+    Route::get('/courses/search', [CourseController::class, 'search'])->name('courses.search');
+    Route::get('/students/data', [StudentController::class, 'data'])->name('students.data');
+
     Route::resource('courses', CourseController::class);
     Route::resource('students', StudentController::class);
 });
